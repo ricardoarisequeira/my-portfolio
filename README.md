@@ -18,7 +18,8 @@ Everything comes from `src/content.json`.
 - **A new release:** add an entry at the top of `main`. It becomes `/`, the old latest keeps its own URL (`/6.0`) and gets the "old version" notice.
 - **A new branch:** add an entry to `branches` with `forkedFrom` set to the version it started from. The graph gives it a lane and draws the fork.
 - **Changelog lines** are plain strings. `[label](https://…)` makes a link; `[label](/nook)` links inside the site.
-- **Accents** are one of `green`, `yellow`, `magenta`, `sky`, `teal`, `periwinkle`.
+- **`years`** is the short date range the history shows under each version, e.g. `2020 – 2023`.
+- **Colours:** terracotta marks the version being read; ochre marks the side branch and the old-version notice. Both are tokens at the top of `src/styles.css`.
 
 ## How it fits together
 

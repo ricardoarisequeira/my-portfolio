@@ -3,21 +3,18 @@ import { ancestry, entries, laneCount, laneOf, segments } from "../history";
 import { navigate } from "../router";
 import { Link } from "./Link";
 
-// The history graph is the navigation. On wide screens main runs down the rail
-// with branches forking off to the right; on phones the same graph lies on its
-// side, oldest on the left, so every node fits without scrolling.
+// The history graph is the navigation: main runs down the page, newest at the
+// top, with branches forking off to the right. It sits in the sidebar on wide
+// screens and inside the version picker on phones.
 
-const ROW = 46; // vertical: px per row
-const LANE = 22; // vertical: px per lane
-const X0 = 11; // vertical: centre of the main lane
-const TRACK = 24; // horizontal: px per lane
+const ROW = 44; // px per row
+const LANE = 20; // px per lane
+const X0 = 9; // centre of the main lane
 const N = entries.length;
 
-const vertical = ({ t, l }) => `${X0 + l * LANE} ${t * ROW + ROW / 2}`;
-const horizontal = ({ t, l }) =>
-  `${(N - 1 - t + 0.5) * 100} ${(laneCount - 1 - l) * TRACK + TRACK / 2}`;
+const pt = ({ t, l }) => `${X0 + l * LANE} ${t * ROW + ROW / 2}`;
 
-function d(seg, pt) {
+function d(seg) {
   if (seg.kind === "line") return `M${pt(seg.from)} L${pt(seg.to)}`;
   const mid = (seg.from.t + seg.bend.t) / 2;
   const c1 = pt({ t: mid, l: seg.from.l });
@@ -25,25 +22,16 @@ function d(seg, pt) {
   return `M${pt(seg.from)} C${c1} ${c2} ${pt(seg.bend)} L${pt(seg.to)}`;
 }
 
-function Lines({ pt, lit, className, ...size }) {
-  return (
-    <svg className={className} aria-hidden="true" focusable="false" {...size}>
-      {segments.map((seg) => (
-        <path
-          key={seg.id}
-          d={d(seg, pt)}
-          className={lit.has(seg.id) ? "seg lit" : "seg"}
-          vectorEffect="non-scaling-stroke"
-        />
-      ))}
-    </svg>
-  );
-}
-
-// Up and right are newer, down and left are older, in both orientations.
+// Up is newer, down is older. Left and right do the same, so the arrow keys
+// that walk the history elsewhere on the page also work here.
 const STEP = { ArrowUp: -1, ArrowRight: -1, ArrowDown: 1, ArrowLeft: 1 };
 
-export default function Graph({ current }) {
+function sub(e) {
+  if (e.kind === "branch") return `branch · ${e.status.toLowerCase()}`;
+  return e.latest ? `${e.years} · latest` : e.years;
+}
+
+export default function Graph({ current, onPick }) {
   const [hover, setHover] = useState(null);
   const links = useRef([]);
   const lit = hover ?? current ? ancestry(hover ?? current) : new Set();
@@ -66,22 +54,23 @@ export default function Graph({ current }) {
   return (
     <div
       className="graph"
-      style={{ "--rows": N, "--lanes": laneCount, "--row": `${ROW}px`, "--lane": `${LANE}px`, "--track": `${TRACK}px` }}
+      style={{ "--row": `${ROW}px`, "--lane": `${LANE}px`, "--lanes": laneCount }}
       onPointerLeave={() => setHover(null)}
     >
-      <Lines className="lines-v" pt={vertical} lit={lit} width={X0 * 2 + (laneCount - 1) * LANE} height={N * ROW} />
-      <Lines
-        className="lines-h"
-        pt={horizontal}
-        lit={lit}
-        viewBox={`0 0 ${N * 100} ${laneCount * TRACK}`}
-        preserveAspectRatio="none"
-      />
+      <svg aria-hidden="true" focusable="false" width={X0 * 2 + (laneCount - 1) * LANE} height={N * ROW}>
+        {segments.map((seg) => (
+          <path
+            key={seg.id}
+            d={d(seg)}
+            className={[seg.kind === "fork" && "fork", lit.has(seg.id) && "lit"].filter(Boolean).join(" ")}
+          />
+        ))}
+      </svg>
       <ul onKeyDown={onKeyDown}>
         {entries.map((e) => {
           const on = current?.slug === e.slug;
           return (
-            <li key={e.slug} style={{ "--r": e.row, "--l": laneOf(e) }}>
+            <li key={e.slug} style={{ "--l": laneOf(e) }}>
               <Link
                 to={e.path}
                 focus={false}
@@ -90,13 +79,14 @@ export default function Graph({ current }) {
                 aria-current={on ? "page" : undefined}
                 className={[on && "on", lit.has(e.slug) && "lit", e.kind].filter(Boolean).join(" ")}
                 onPointerEnter={() => setHover(e)}
+                onClick={onPick}
               >
                 <span className="dot" aria-hidden="true" />
-                <span className="num">{e.label}</span>
-                <span className="long">
-                  {e.kind === "branch" ? <em> branch</em> : ` ${e.name}`}
-                  {e.latest && <em> latest</em>}
+                <span className="name">
+                  {e.kind === "main" && <span className="num">{e.version}</span>}
+                  {e.name}
                 </span>
+                <span className="sub">{sub(e)}</span>
               </Link>
             </li>
           );

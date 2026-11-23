@@ -2,9 +2,16 @@ import { onLinkClick } from "../router";
 
 // A real <a href>, so it works without JS, opens in a new tab with a modifier
 // key and is announced as a link. Plain clicks stay inside the app.
-export function Link({ to, focus, children, ...props }) {
+export function Link({ to, focus, onClick, children, ...props }) {
   return (
-    <a href={to} onClick={(e) => onLinkClick(e, to, { focus })} {...props}>
+    <a
+      href={to}
+      onClick={(e) => {
+        onClick?.(e);
+        onLinkClick(e, to, { focus });
+      }}
+      {...props}
+    >
       {children}
     </a>
   );

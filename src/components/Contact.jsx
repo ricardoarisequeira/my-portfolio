@@ -10,6 +10,7 @@ export default function Contact({ id, className }) {
       <div className="contact">
         <a className="button" href={`mailto:${person.email}`}>
           {person.email}
+          <span aria-hidden="true">→</span>
         </a>
         {person.links.map((l) => (
           <a key={l.label} href={l.url} className="social">

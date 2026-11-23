@@ -22,7 +22,8 @@
         }
       }
     ],
-    "photo": "profile.webp"
+    "photo": "profile.webp",
+    "tagline": "Software Engineer, Haarlem"
   },
   "stackGroups": {
     "Languages": [
@@ -84,7 +85,7 @@
       "version": "6.0",
       "name": "Hotelspecials",
       "when": "June 2025 to now · Haarlem, Netherlands",
-      "accent": "green",
+      "years": "2025 – now",
       "summary": "Software engineer with more than five years of building cloud products, mobile apps and backends for clients like Germany's largest car manufacturer, and leading a team of six along the way. Now building Go microservices on AWS at Hotelspecials in Haarlem, with an app of my own, [Nook](/nook), on a side branch.",
       "notes": [
         {
@@ -119,7 +120,7 @@
       "version": "5.0",
       "name": "Sabbatical",
       "when": "2024 · Italy, Iceland, Canada, United States",
-      "accent": "sky",
+      "years": "2024",
       "summary": "A year away from the desk, on purpose, working seasonal jobs across four countries and coming back with skills no sprint teaches.",
       "notes": [
         {
@@ -166,7 +167,7 @@
       "version": "4.0",
       "name": "freiheit.com",
       "when": "April 2020 to December 2023 · Full Stack Software Engineer",
-      "accent": "magenta",
+      "years": "2020 – 2023",
       "summary": "Nearly four years at freiheit.com building four large-scale cloud products for some of Germany's biggest companies, and my first time leading a team.",
       "notes": [
         {
@@ -204,7 +205,7 @@
       "version": "3.0",
       "name": "MSc",
       "when": "September 2017 to November 2019 · Instituto Superior Técnico, Lisbon",
-      "accent": "teal",
+      "years": "2017 – 2019",
       "summary": "Back to Técnico for the master's, with a year of industry behind me.",
       "notes": [
         {
@@ -225,7 +226,7 @@
       "version": "2.0",
       "name": "Altran",
       "when": "October 2016 to July 2017 · Junior Consultant",
-      "accent": "periwinkle",
+      "years": "2016 – 2017",
       "summary": "First job in the industry, a year at Altran between the two degrees.",
       "notes": [
         {
@@ -252,7 +253,7 @@
       "version": "1.0",
       "name": "BSc",
       "when": "September 2013 to July 2016 · Instituto Superior Técnico, Lisbon",
-      "accent": "yellow",
+      "years": "2013 – 2016",
       "summary": "Initial release: a BSc in Computer Science and Engineering at Técnico.",
       "notes": [
         {
@@ -279,7 +280,6 @@
       "forkedFrom": "6.0",
       "status": "In development",
       "when": "Side branch · forked from 6.0 · in development",
-      "accent": "green",
       "pitch": "Shows your friends when you're free to call.",
       "summary": "An app that shows your friends when you're free to call.",
       "notes": [

@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Contact from "./components/Contact";
-import Graph from "./components/Graph";
+import Picker from "./components/Picker";
 import { Link } from "./components/Link";
-import Release, { NotFound, Tabs } from "./components/Release";
+import Release, { NotFound } from "./components/Release";
 import { asset, entries, entryForPath, pageTitle, person } from "./history";
 import { lastNavigation, navigate, useUrl } from "./router";
 
@@ -68,25 +68,19 @@ export default function App() {
             <img src={asset(person.photo)} alt="" width="200" height="200" />
             <p>
               <Link to="/">{person.name}</Link>
-              <span>release history</span>
+              <span>{person.tagline}</span>
             </p>
           </div>
-          <nav aria-label="Release history">
-            <Graph current={entry} />
-          </nav>
-          <p className="hint">
-            <kbd>←</kbd> <kbd>→</kbd> walk the history
-          </p>
-          <Contact id="request-rail" className="in-rail" />
+          <Picker current={entry} />
+          <Contact id="contact-rail" className="in-rail" />
         </header>
         <main id="notes" className="notes">
-          <Tabs entry={entry} tldr={tldr} />
           {entry ? (
             <Release entry={entry} tldr={tldr} direction={direction} headingRef={heading} />
           ) : (
             <NotFound />
           )}
-          <Contact id="request-end" className="after-notes" />
+          <Contact id="contact-end" className="after-notes" />
         </main>
       </div>
       <p className="sr-only" aria-live="polite">

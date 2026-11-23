@@ -28,6 +28,8 @@ All content lives in `src/content.json`; see the README for how versions, branch
 
 Facts come from me or the old site; these wordings or claims were written for me.
 
+- [ ] Old-version notice: "Older version. You are reading 5.0, from 2024." Branch notice: "Side branch. It runs alongside the day job and is not merged into main."
+- [ ] "Screenshots" as the label for the sabbatical photos on 5.0.
 - [ ] 6.0 summary: "Software engineer with more than five years of building cloud products, mobile apps and backends for clients like Germany's largest car manufacturer, and leading a team of six along the way. Now building Go microservices on AWS at Hotelspecials in Haarlem, with an app of my own, Nook, on a side branch."
 - [ ] 6.0: "Moved to the Netherlands."
 - [ ] 6.0: "Back on a desk after a year without one."
@@ -54,9 +56,8 @@ Facts come from me or the old site; these wordings or claims were written for me
 - [ ] **Old photos in git history** still contain GPS location data (removed from the working tree, not from history). Rewrite history or leave it?
 - [ ] **Netlify build settings**: build command `npm run build`, publish directory `dist`. Check before merging; the prerender step depends on it.
 - [ ] **Test on real devices**: verified so far in Chromium only. Check Safari, Firefox and a real phone, and ideally a screen reader.
-- [ ] **Social image** (`public/og.png`) shows "6.0". Regenerate it when 7.0 ships.
+- [ ] **Social image** (`public/og.png`) shows "Ricardo 6.0" in the new style. Regenerate it when 7.0 ships.
 
 ## 4. Optional ideas
 
-- [ ] Make the title a little larger on 360px phones now that the mascot is gone.
-- [ ] Compact contact links in the desktop rail instead of the full card, if the card feels heavy.
+- [ ] Black-and-white profile photo: keep it, or show it in colour (one line in `src/styles.css`, `.who img`).
