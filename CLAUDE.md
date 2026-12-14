@@ -9,6 +9,12 @@ Ricardo's personal site and CV: a static React site built with Vite. Read `READM
 | `src/`, `public/`, `index.html` | Visitors' browsers (Safari and Chrome, laptops and phones) | Whatever the build outputs: static HTML, CSS and JS, no server |
 | Build | Node 22 with `npm ci` | The scripts in `package.json` |
 
+## Branches
+
+Branch from `staging`; the PR goes against `staging`, never `main`. In Agent Office, the office pushes your
+branch and opens the PR: don't push or run `gh pr create` yourself. Elsewhere, open it with
+`gh pr create --base staging`. See "Hosting and releases" in `README.md`.
+
 ## Content
 
 - Everything the site says comes from `src/content.json`. Change text there, not in the components.
