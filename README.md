@@ -28,7 +28,7 @@ Everything comes from `src/content.json`.
 
 - `src/history.js` turns the data into history rows, routes and page titles.
 - `src/router.js` is a small History API router. Every version pushes a history entry, so back and forward walk them.
-- `scripts/prerender.js` writes `dist/<version>/index.html` for every page, plus `404.html`, `_redirects` (Netlify) and `sitemap.xml`.
+- `scripts/prerender.js` writes `dist/<version>.html` for every page (so `/6.0` loads without a redirect to `/6.0/`), plus `404.html` and `sitemap.xml`.
 - `public/og.png` shows 6.0. Regenerate it when 7.0 ships.
 
 ## Hosting and releases
