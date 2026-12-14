@@ -42,6 +42,25 @@ To run this project locally, follow these steps:
 
 5. **Open your browser** and visit `http://localhost:3000` to view the portfolio.
 
+## Hosting and releases
+
+Netlify hosts the site: site `ricardosequeira`, connected to this repo. Netlify builds every deploy
+itself; there is no deploy workflow here.
+
+| Branch | Where it goes |
+|---|---|
+| `staging` | https://staging--ricardosequeira.netlify.app |
+| `main` | https://ricardoarisequeira.com (the live site) |
+| A pull request | Its own deploy preview, `https://deploy-preview-<number>--ricardosequeira.netlify.app` |
+
+- **Changes** go into `staging` through pull requests. CI (`.github/workflows/ci.yml`) runs lint and
+  build on every pull request.
+- **Releasing** to the live site: open a pull request from `staging` into `main` and merge it.
+  Netlify does not build a preview for it (its commit already built on `staging`; see `netlify.toml`).
+- **Which version is live:** `/version.json` on each site returns the commit it was built from,
+  for example `{"commit": "…", "branch": "staging", "context": "branch-deploy"}`. Agent Office reads
+  the staging one to show when a merged pull request is live.
+
 ## Technologies Used
 
 - **React**: JavaScript library for building user interfaces.
