@@ -41,14 +41,12 @@ async function write(file, contents) {
 }
 
 for (const url of routes) {
-  const file = url === "/" ? join(dist, "index.html") : join(dist, url.slice(1), "index.html");
+  // /5.0 is written as 5.0.html, not 5.0/index.html: static hosts serve a folder
+  // only with a trailing slash, so a folder would redirect /5.0 to /5.0/.
+  const file = url === "/" ? join(dist, "index.html") : join(dist, `${url.slice(1)}.html`);
   await write(file, page(url));
 }
 await write(join(dist, "404.html"), page("/404"));
-
-// Netlify: serve /5.0 from /5.0/index.html without a redirect to /5.0/.
-const rewrites = routes.filter((r) => r !== "/").map((r) => `${r}  ${r}/index.html  200`);
-await write(join(dist, "_redirects"), rewrites.join("\n") + "\n");
 
 const today = new Date().toISOString().slice(0, 10);
 await write(
