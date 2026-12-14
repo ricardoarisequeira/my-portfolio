@@ -1,0 +1,12 @@
+[build]
+  # The prerender step writes every page into dist; Netlify must run the full build.
+  command = "npm run build"
+  publish = "dist"
+  # Skips the preview of release pull requests (staging into main); see the script.
+  ignore = "node scripts/netlify-ignore.js"
+
+# version.json says which commit is live; a cached copy would say an old one.
+[[headers]]
+  for = "/version.json"
+  [headers.values]
+    Cache-Control = "no-store"

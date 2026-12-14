@@ -55,7 +55,7 @@ Facts come from me or the old site; these wordings or claims were written for me
 ## 3. Decisions before merging to `main`
 
 - [ ] **Old photos in git history** still contain GPS location data (removed from the working tree, not from history). Rewrite history or leave it?
-- [ ] **Netlify build settings**: build command `npm run build`, publish directory `dist`. Check before merging; the prerender step depends on it.
+- [x] **Netlify build settings**: build command `npm run build`, publish directory `dist`. Check before merging; the prerender step depends on it.
 - [ ] **Test on real devices**: verified so far in Chromium only. Check Safari, Firefox and a real phone, and ideally a screen reader.
 - [ ] **Social image** (`public/og.png`) still shows "Ricardo 6.0" in the previous Swiss style. Redo it in the new look (and again when 7.0 ships).
 
