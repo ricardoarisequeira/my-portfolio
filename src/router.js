@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 // A router for a flat set of pages. Versions push history entries so the back
-// button walks them; the TL;DR switch replaces the current entry so it does not.
+// button walks them.
 
 const listeners = new Set();
 let serverUrl = "/";
@@ -30,29 +30,20 @@ export function setServerUrl(url) {
 
 export function useUrl() {
   const url = useSyncExternalStore(subscribe, read, () => serverUrl);
-  const [pathname, search = ""] = url.split("?");
-  return { pathname, tldr: new URLSearchParams(search).has("tldr") };
+  return { pathname: url.split("?")[0] };
 }
 
 export const lastNavigation = () => lastNav;
 
-const withTldr = (path, tldr) => (tldr ? `${path}?tldr` : path);
-
 // `focus` moves keyboard focus to the new page heading. The graph turns it off
 // so arrow keys can keep walking the history from where they are.
 export function navigate(path, { focus = true } = {}) {
-  const tldr = new URLSearchParams(window.location.search).has("tldr");
-  const next = withTldr(path, tldr);
-  if (next === read()) return;
+  if (path === read()) return;
   lastNav = { focus };
-  window.history.pushState(null, "", next);
+  window.history.pushState(null, "", path);
   emit();
 }
 
-export function setTldr(on) {
-  window.history.replaceState(null, "", withTldr(window.location.pathname, on));
-  emit();
-}
 
 // Plain left clicks on internal links go through the router; anything with a
 // modifier key (new tab, new window) is left to the browser.

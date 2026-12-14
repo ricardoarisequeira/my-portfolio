@@ -25,6 +25,48 @@
     "photo": "profile.webp",
     "tagline": "Software Engineer, Haarlem"
   },
+  "overview": {
+    "summary": "Software engineer with around six years of building cloud products, mobile apps and backends for clients like Germany's largest car manufacturer, and leading a team of six along the way.",
+    "badges": [
+      [
+        "release",
+        "v6.0",
+        "green"
+      ],
+      [
+        "experience",
+        "~6 years",
+        ""
+      ],
+      [
+        "branch",
+        "nook",
+        "amber"
+      ],
+      [
+        "based in",
+        "Haarlem",
+        ""
+      ]
+    ],
+    "highlights": [
+      "Led a team of six at [Freiheit.com](/4.0).",
+      "Four large-scale cloud products for some of Germany's biggest companies.",
+      "A core mobile app for the next generation of electric vehicles, in Flutter.",
+      "AWS Certified Cloud Practitioner, 2025."
+    ],
+    "stack": [
+      "Go",
+      "Kotlin",
+      "Flutter",
+      "TypeScript",
+      "Vue.js",
+      "AWS",
+      "Google Cloud",
+      "Kubernetes",
+      "Terraform"
+    ]
+  },
   "stackGroups": {
     "Languages": [
       "Go",
@@ -49,10 +91,13 @@
       "MySQL",
       "Oracle Database",
       "Firebase",
-      "Data modelling"
+      "Data modelling",
+      "OpenSearch",
+      "Aerospike"
     ],
     "Cloud and infrastructure": [
       "AWS",
+      "ECS and Fargate",
       "Google Cloud",
       "Azure",
       "Kubernetes",
@@ -76,8 +121,9 @@
       "Technical writing"
     ],
     "Spoken": [
-      "Portuguese",
-      "English"
+      "Portuguese (native)",
+      "English (C1)",
+      "Dutch (A2)"
     ]
   },
   "main": [
@@ -86,19 +132,29 @@
       "name": "Hotelspecials",
       "when": "June 2025 to now · Haarlem, Netherlands",
       "years": "2025 – now",
-      "summary": "Software engineer with more than five years of building cloud products, mobile apps and backends for clients like Germany's largest car manufacturer, and leading a team of six along the way. Now building Go microservices on AWS at Hotelspecials in Haarlem, with an app of my own, [Nook](/nook), on a side branch.",
+      "line": "From search to payments, in Go on AWS",
+      "story": "Now I build the backend behind hotel bookings.",
+      "summary": "Building the backend for frontend behind the Hotelspecials website, from search to the booking funnel where payments happen, and the AWS infrastructure it runs on.",
       "notes": [
         {
           "type": "added",
           "items": [
             "Backend Software Engineer at Hotelspecials, since June 2025.",
-            "Go microservices, and the AWS infrastructure they run on."
+            "One of three Go developers in a cross-functional product team.",
+            "Focused on AWS efficiency: a gateway for S3 traffic alone saves a five-figure sum every year.",
+            "Responsible for bot control on the WAF, keeping unwanted traffic away from the website.",
+            "The backend for frontend behind the website, including the booking funnel where payments take place.",
+            "Go services for property search, availability and bookings.",
+            "Infrastructure as code with Terraform on AWS: CloudFront, ECS on Fargate, RDS for MySQL and WAF.",
+            "Search on OpenSearch, and Aerospike for caching and sessions.",
+            "AWS Certified Cloud Practitioner, 2025."
           ]
         },
         {
           "type": "changed",
           "items": [
             "Moved to the Netherlands.",
+            "Learning Dutch: A2 so far.",
             "Back on a desk after a year without one."
           ]
         },
@@ -113,6 +169,11 @@
       "stack": [
         "Go",
         "AWS",
+        "Terraform",
+        "Docker",
+        "MySQL",
+        "OpenSearch",
+        "Aerospike",
         "Microservices"
       ]
     },
@@ -121,7 +182,9 @@
       "name": "Sabbatical",
       "when": "2024 · Italy, Iceland, Canada, United States",
       "years": "2024",
-      "summary": "A year away from the desk, on purpose, working seasonal jobs across four countries and coming back with skills no sprint teaches.",
+      "line": "A year away, four countries",
+      "story": "In 2024 I took a year away from the desk.",
+      "summary": "A year away from the desk, on purpose, working seasonal jobs from a truffle farm in Umbria to a vineyard in Canada, and coming back with skills no sprint teaches.",
       "notes": [
         {
           "type": "breaking",
@@ -132,15 +195,17 @@
         {
           "type": "added",
           "items": [
-            "Seasonal jobs in Italy, Iceland, Canada and the US.",
-            "A lot of trails."
+            "Italy: a truffle farm in Umbria.",
+            "Iceland: a hotel and restaurant, and odd jobs as the handyman.",
+            "Canada: a bakery, a restaurant, a vineyard, and cleaning and managing an Airbnb cabin.",
+            "A lot of trails, and some travel through the United States."
           ]
         },
         {
           "type": "changed",
           "items": [
             "The trip paid for itself, one seasonal job at a time.",
-            "Communication, adaptability and resilience, tested in new countries, new teams and new languages every few months."
+            "Communication, adaptability and resilience, tested in new countries and new teams every few months."
           ]
         }
       ],
@@ -165,18 +230,20 @@
     },
     {
       "version": "4.0",
-      "name": "freiheit.com",
-      "when": "April 2020 to December 2023 · Full Stack Software Engineer",
-      "years": "2020 – 2023",
-      "summary": "Nearly four years at freiheit.com building four large-scale cloud products for some of Germany's biggest companies, and my first time leading a team.",
+      "name": "Freiheit.com",
+      "when": "April 2020 to 2024 · Full Stack Software Engineer",
+      "years": "2020 – 2024",
+      "line": "Cloud products, first team lead",
+      "story": "I built cloud products at Freiheit.com.",
+      "summary": "Nearly four years at Freiheit.com building four large-scale cloud products for some of Germany's biggest companies, and my first time leading a team.",
       "notes": [
         {
           "type": "added",
           "items": [
-            "A core mobile app for the next generation of electric vehicles from Germany's largest car manufacturer. Cross-platform, in Flutter.",
-            "A video on demand and networking app in Flutter, built for smooth performance and a polished UX.",
-            "A cloud-native online shop for Germany's third-largest fashion retailer: Vue.js in front, Go and Kotlin behind.",
-            "A contract management back office for the world's fourth-largest retailer."
+            "Joined the core mobile app for the next generation of electric vehicles from Germany's largest car manufacturer. Cross-platform, in Flutter.",
+            "Joined a video on demand and networking app in Flutter, built for smooth performance and a polished UX.",
+            "Joined a cloud-native online shop for Germany's third-largest fashion retailer: Vue.js in front, Go and Kotlin behind.",
+            "Built a contract management back office for the world's fourth-largest retailer, from the first commit."
           ]
         },
         {
@@ -206,6 +273,8 @@
       "name": "MSc",
       "when": "September 2017 to November 2019 · Instituto Superior Técnico, Lisbon",
       "years": "2017 – 2019",
+      "line": "Master's at Técnico",
+      "story": "I went back to Técnico for a master's.",
       "summary": "Back to Técnico for the master's, with a year of industry behind me.",
       "notes": [
         {
@@ -227,13 +296,15 @@
       "name": "Altran",
       "when": "October 2016 to July 2017 · Junior Consultant",
       "years": "2016 – 2017",
-      "summary": "First job in the industry, a year at Altran between the two degrees.",
+      "line": "First job in the industry",
+      "story": "I got my first job, at Altran.",
+      "summary": "First job in the industry: a year at Altran between the two degrees, building accounting software for Portugal's public hospitals and health centres.",
       "notes": [
         {
           "type": "added",
           "items": [
             "PL/SQL, and Oracle Forms and Reports.",
-            "Work on an Oracle database platform project."
+            "Consulting for the public health sector: an accounting platform for hospitals and health centres across Portugal."
           ]
         },
         {
@@ -254,6 +325,8 @@
       "name": "BSc",
       "when": "September 2013 to July 2016 · Instituto Superior Técnico, Lisbon",
       "years": "2013 – 2016",
+      "line": "Initial release: the BSc",
+      "story": "It started with a BSc in Lisbon.",
       "summary": "Initial release: a BSc in Computer Science and Engineering at Técnico.",
       "notes": [
         {
@@ -281,14 +354,15 @@
       "status": "In development",
       "when": "Side branch · forked from 6.0 · in development",
       "pitch": "Shows your friends when you're free to call.",
-      "summary": "An app that shows your friends when you're free to call.",
+      "story": "On the side, I'm building Nook.",
+      "summary": "An app that shows your friends when you're free to call. Still in development, with its website already live at [join-nook.app](https://join-nook.app).",
       "notes": [
         {
           "type": "added",
           "items": [
             "Go online for 30 minutes, an hour or two. Friends who see you can ring.",
             "Designed and built end to end: Flutter, Firebase, Cloud Functions and Agora.",
-            "[join-nook.app](https://join-nook.app)"
+            "The website, [join-nook.app](https://join-nook.app), is live."
           ]
         },
         {

@@ -1,8 +1,9 @@
-import { asset, dependencies, latest, neighbours, plain } from "../history";
-import { setTldr } from "../router";
-import { Inline, Link } from "./Link";
+import { asset, dependencies, latest, neighbours, versionLabel } from "../history";
+import { lineMatches } from "../search";
+import { Branch, Calendar, Image, List, Package, Pin } from "./Icons";
+import { Inline, Link, Marked } from "./Link";
 
-const GROUPS = {
+const TYPES = {
   breaking: "Breaking",
   added: "Added",
   changed: "Changed",
@@ -10,101 +11,148 @@ const GROUPS = {
 };
 const ORDER = ["breaking", "added", "changed", "known"];
 
-function Switch({ tldr }) {
-  return (
-    <div className="switch" role="group" aria-label="Detail">
-      <button type="button" aria-pressed={!tldr} onClick={() => setTldr(false)}>
-        Full notes
-      </button>
-      <button type="button" aria-pressed={tldr} onClick={() => setTldr(true)}>
-        TL;DR
-      </button>
-    </div>
-  );
-}
-
 // Anything that is not the latest release says so, with a way back to it.
-function Notice({ entry }) {
+function Banner({ entry }) {
   if (entry.latest) return null;
   const branch = entry.kind === "branch";
   return (
-    <div className="notice">
+    <div className="banner rise" style={{ "--i": 0 }}>
       <p>
         {branch ? (
           <>
-            <b>Side branch.</b> It runs alongside the day job and is not merged into main.
+            <b>Side branch.</b> Runs alongside the day job, not merged into main.
           </>
         ) : (
           <>
-            <b>Older version.</b> You are reading {entry.version}, from {entry.years}.
+            <b>Older release.</b> You are viewing {entry.version}, from {entry.years}.
           </>
         )}
       </p>
-      <Link to={latest.path}>{branch ? "Back to main →" : `Go to the latest, ${latest.version} →`}</Link>
+      <Link to={latest.path} className="ghost-btn">
+        {branch ? "Back to main" : "View latest"} <span className="arr" aria-hidden="true">→</span>
+      </Link>
     </div>
   );
 }
 
-function Row({ label, className = "", children }) {
+function Meta({ entry }) {
+  if (entry.kind === "branch") {
+    return (
+      <ul className="meta">
+        <li>
+          <Branch />
+          Forked from {entry.forkedFrom}
+        </li>
+        <li>
+          <Calendar />
+          {entry.status}
+        </li>
+      </ul>
+    );
+  }
+  const [dates, ...rest] = entry.when.split(" · ");
   return (
-    <section className={`row ${className}`}>
-      <h2 className="label">{label}</h2>
-      <div className="body">{children}</div>
+    <ul className="meta">
+      <li>
+        <Calendar />
+        {dates}
+      </li>
+      {rest.length > 0 && (
+        <li>
+          <Pin />
+          {rest.join(" · ")}
+        </li>
+      )}
+    </ul>
+  );
+}
+
+// Every change in one list, each with its type in front, grouped in order.
+function Changes({ notes, terms }) {
+  const items = [...notes]
+    .sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type))
+    .flatMap((g) => g.items.map((text) => ({ type: g.type, text })));
+  return (
+    <section className="card rise" style={{ "--i": 2 }} aria-labelledby="changes-h">
+      <h2 className="card-h" id="changes-h">
+        <span className="ic">
+          <List />
+        </span>
+        Changes<span className="count">{items.length}</span>
+      </h2>
+      <ul className="entries">
+        {items.map(({ type, text }) => (
+          <li key={text} className={terms.length && !lineMatches(text, terms) ? "dim" : undefined}>
+            <span className={`type ${type}`}>{TYPES[type]}</span>
+            <span>
+              <Inline text={text} terms={terms} />
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
-function Changelog({ notes }) {
-  const groups = [...notes].sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
-  return groups.map((g) => (
-    <Row key={g.type} label={GROUPS[g.type]} className={g.type}>
-      <ul className="items">
-        {g.items.map((text) => (
-          <li key={text}>
-            <Inline text={text} />
-          </li>
-        ))}
-      </ul>
-    </Row>
-  ));
+// An older version lists the stack it ran on. The latest lists everything
+// installed so far, grouped.
+function Stack({ entry, terms }) {
+  if (!entry.latest && !entry.stack) return null;
+  return (
+    <section className="card rise" style={{ "--i": 4 }} aria-labelledby="deps-h">
+      <h2 className="card-h" id="deps-h">
+        <span className="ic">
+          <Package />
+        </span>
+        Dependencies
+        <span className="count">{entry.latest ? "Everything installed so far" : "This release ran on"}</span>
+      </h2>
+      {entry.latest ? (
+        <dl className="deps">
+          {dependencies.map(({ group, items }) => (
+            <div className="dep" key={group}>
+              <dt>{group}</dt>
+              <dd>
+                <Tags items={items} terms={terms} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <Tags items={entry.stack} terms={terms} />
+      )}
+    </section>
+  );
 }
 
-// An older version lists the stack it ran on. The latest release lists
-// everything installed so far, grouped.
-function Stack({ entry }) {
-  if (!entry.latest) {
-    if (!entry.stack) return null;
-    return (
-      <Row label="Dependencies">
-        <p className="dep-line">{entry.stack.join(", ")}</p>
-      </Row>
-    );
-  }
+function Tags({ items, terms }) {
   return (
-    <Row label="Dependencies">
-      <p className="dep-lead">Everything installed so far.</p>
-      <dl className="dep-table">
-        {dependencies.map(({ group, items }) => (
-          <div className="dep-row" key={group}>
-            <dt>{group}</dt>
-            <dd>{items.join(", ")}</dd>
-          </div>
-        ))}
-      </dl>
-    </Row>
+    <ul className="tags">
+      {items.map((t) => (
+        <li key={t} className={`tag mono${lineMatches(t, terms) ? " hit" : ""}`}>
+          <Marked text={t} terms={terms} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
 function Photos({ photos }) {
   return (
-    <Row label="Screenshots">
+    <section className="card rise" style={{ "--i": 3 }} aria-labelledby="photos-h">
+      <h2 className="card-h" id="photos-h">
+        <span className="ic">
+          <Image />
+        </span>
+        Screenshots
+      </h2>
       <div className="photos">
         {photos.map((p) => (
           <img
             key={p.src}
             src={asset(p.src)}
             srcSet={`${asset(p.src.replace(".webp", "-320.webp"))} 320w, ${asset(p.src)} 600w`}
-            sizes="(max-width: 640px) 45vw, 180px"
+            sizes="(max-width: 760px) 45vw, 200px"
             alt={p.alt}
             width="600"
             height="750"
@@ -113,7 +161,7 @@ function Photos({ photos }) {
           />
         ))}
       </div>
-    </Row>
+    </section>
   );
 }
 
@@ -122,89 +170,97 @@ const name = (e) => (e.kind === "branch" ? e.name : `${e.version} ${e.name}`);
 function Pager({ entry }) {
   const { older, newer, forkedFrom } = neighbours(entry);
   const links = [
-    older && { to: older, hint: "Older", side: "l", text: `← ${name(older)}` },
-    forkedFrom && { to: forkedFrom, hint: "Forked from", side: "l", text: `← ${name(forkedFrom)}` },
-    newer && { to: newer, hint: newer.latest ? "Newer, the latest" : "Newer", side: "r", text: `${name(newer)} →` },
+    older && { to: older, hint: "Previous release", side: "l" },
+    forkedFrom && { to: forkedFrom, hint: "Forked from", side: "l" },
+    newer && { to: newer, hint: newer.latest ? "Next release, the latest" : "Next release", side: "r" },
   ].filter(Boolean);
   if (!links.length) return null;
   return (
-    <nav className="pager" aria-label="Older and newer versions">
+    <nav className="pager rise" style={{ "--i": 5 }} aria-label="Older and newer versions">
       {links.map((l) => (
-        <Link key={l.hint} to={l.to.path} className={l.side}>
+        <Link key={l.hint} to={l.to.path} className={`pcard ${l.side}`}>
           <small>{l.hint}</small>
-          <b>{l.text}</b>
+          <b>
+            {l.side === "l" && (
+              <span className="arr" aria-hidden="true">
+                ←
+              </span>
+            )}
+            {name(l.to)}
+            {l.side === "r" && (
+              <span className="arr" aria-hidden="true">
+                →
+              </span>
+            )}
+          </b>
         </Link>
       ))}
     </nav>
   );
 }
 
-export default function Release({ entry, tldr, direction, headingRef }) {
-  const line = entry.kind === "branch" ? entry.when : `main · ${entry.when}`;
+function Chips({ entry, matches }) {
   return (
-    <article className="sheet">
-      <Notice entry={entry} key={entry.kind} />
-      <div className="sheet-body">
-        <div className="head">
-          <h1 className="title" tabIndex={-1} ref={headingRef}>
-            Ricardo{" "}
-            <span className={`v ${entry.kind}`} key={entry.slug}>
-              {entry.badge}
-            </span>
-          </h1>
-          <Switch tldr={tldr} />
-        </div>
-        <div className="swap" key={entry.slug} data-direction={direction}>
-          <div className="row lead">
-            <p className="label" aria-hidden="true">
-              Release
-            </p>
-            <div className="body">
-              <p className="when">{line}</p>
-              <p className={plain(entry.summary).length > 140 ? "sum long" : "sum"}>
-                <Inline text={entry.summary} />
-              </p>
-            </div>
-          </div>
-          <Full open={!tldr}>
-            <Changelog notes={entry.notes} />
-            <Stack entry={entry} />
-            {entry.photos && <Photos photos={entry.photos} />}
-          </Full>
-        </div>
-        <Pager entry={entry} />
-      </div>
+    <ul className="chips">
+      <li className="chip mono">{versionLabel(entry)}</li>
+      {entry.latest && <li className="chip green">Latest</li>}
+      {entry.kind === "branch" && <li className="chip amber">Branch · {entry.status.toLowerCase()}</li>}
+      {entry.kind === "main" && !entry.latest && <li className="chip">main</li>}
+      {matches > 0 && (
+        <li className="chip accent">
+          {matches} {matches === 1 ? "match" : "matches"}
+        </li>
+      )}
+    </ul>
+  );
+}
+
+// One release, as the right side of the search box. While searching, the
+// words found are highlighted and the lines without them fade back.
+export default function Release({ entry, headingRef, terms = [], matches = 0, heading = "h1" }) {
+  const H = heading;
+  return (
+    <article className="release" key={entry.slug}>
+      <Banner entry={entry} />
+      <header className="rel-head rise" style={{ "--i": 0 }}>
+        <Chips entry={entry} matches={terms.length ? matches : 0} />
+        <H className="h1" tabIndex={-1} ref={heading === "h1" ? headingRef : undefined}>
+          <Marked text={entry.name} terms={terms} />
+          <span className="sr-only">, {entry.kind === "branch" ? "side branch" : `version ${entry.version}`}</span>
+        </H>
+        <Meta entry={entry} />
+      </header>
+      <p className="summary rise" style={{ "--i": 1 }}>
+        <Inline text={entry.summary} terms={terms} />
+      </p>
+      <Changes notes={entry.notes} terms={terms} />
+      {entry.photos && <Photos photos={entry.photos} />}
+      <Stack entry={entry} terms={terms} />
+      <Pager entry={entry} />
     </article>
   );
 }
 
-// The full notes fold away in TL;DR mode. `inert` takes them out of the tab
-// order and the accessibility tree while they are closed.
-function Full({ open, children }) {
+export function NotFound({ headingRef }) {
   return (
-    <div className="full" inert={!open}>
-      <div className="full-inner">{children}</div>
-    </div>
-  );
-}
-
-export function NotFound() {
-  return (
-    <article className="sheet">
-      <div className="sheet-body">
-        <div className="head">
-          <h1 className="title" tabIndex={-1}>
-            Ricardo <span className="v">404</span>
-          </h1>
-        </div>
-        <p className="sum">This version of Ricardo was never released.</p>
-        <nav className="pager" aria-label="Latest release">
-          <Link to={latest.path} className="l">
-            <small>Latest release</small>
-            <b>{name(latest)} →</b>
-          </Link>
-        </nav>
-      </div>
+    <article className="release">
+      <header className="rel-head">
+        <ul className="chips">
+          <li className="chip mono">404</li>
+        </ul>
+        <h1 className="h1" tabIndex={-1} ref={headingRef}>
+          Version not found
+        </h1>
+      </header>
+      <p className="summary">This version of Ricardo was never released.</p>
+      <nav className="pager" aria-label="Latest release">
+        <Link to={latest.path} className="pcard l">
+          <small>Latest release</small>
+          <b>
+            {name(latest)} <span className="arr" aria-hidden="true">→</span>
+          </b>
+        </Link>
+      </nav>
     </article>
   );
 }

@@ -1,50 +1,56 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import Contact from "./components/Contact";
-import Picker from "./components/Picker";
-import { Link } from "./components/Link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Hero from "./components/Hero";
+import Palette from "./components/Palette";
+import Readme from "./components/Readme";
 import Release, { NotFound } from "./components/Release";
-import { asset, entries, entryForPath, pageTitle, person } from "./history";
+import { entries, entryForPath, isHome, pageTitle } from "./history";
 import { lastNavigation, navigate, useUrl } from "./router";
-
-// useLayoutEffect warns during server rendering; the prerender never runs effects.
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+import { search } from "./search";
 
 function isTyping(el) {
   return el?.closest?.("input, textarea, select, [contenteditable=true]");
 }
 
 export default function App() {
-  const { pathname, tldr } = useUrl();
+  const { pathname } = useUrl();
+  const home = isHome(pathname);
   const entry = entryForPath(pathname);
+  const page = home ? "home" : (entry?.slug ?? "404");
   const heading = useRef(null);
   const [announce, setAnnounce] = useState("");
+  const previous = useRef(page);
 
-  // Which way the visitor travelled, so the notes slide in from that side.
-  const previousRow = useRef(entry?.row);
-  const direction =
-    entry && previousRow.current !== undefined ? Math.sign(entry.row - previousRow.current) : 0;
+  // The search lives here so it survives moving between pages: search on the
+  // front page, open a result, and the words stay highlighted.
+  const [query, setQuery] = useState("");
+  const found = useMemo(() => search(query), [query]);
+  const entryHits = found.hits.filter((h) => h.entry);
+  const hitFor = (e) => entryHits.find((h) => h.entry.slug === e?.slug);
+
+  // While searching, the release on the right is the one on this page if it
+  // matches, otherwise the best match. The header's grey line follows it.
+  const searching = found.terms.length > 0;
+  const shown = searching && !hitFor(entry) ? (entryHits[0]?.entry ?? null) : entry;
+  const shownForHero = home && !searching ? null : shown;
 
   useEffect(() => {
-    if (previousRow.current === entry?.row) return;
-    previousRow.current = entry?.row;
-    document.title = pageTitle(entry);
-    if (!entry) return;
-    setAnnounce(`Ricardo ${entry.badge}, ${entry.name}`);
+    if (previous.current === page) return;
+    previous.current = page;
+    document.title = pageTitle(entry, home);
+    if (home) setAnnounce("Home");
+    else if (entry) setAnnounce(`${entry.name}, ${entry.kind === "branch" ? "side branch" : `version ${entry.version}`}`);
+    else return;
+    // Opening a release from the list leaves focus in the list; bring the
+    // release into view if it starts above the window.
+    const pane = document.getElementById("pane");
+    if (pane && pane.getBoundingClientRect().top < 0) pane.scrollIntoView({ block: "start" });
     if (!lastNavigation().focus) return;
-    const h = heading.current;
-    const sheetTop = h?.closest("main").getBoundingClientRect().top ?? 0;
-    if (sheetTop < 0) h.closest("main").scrollIntoView({ block: "start" });
-    h?.focus({ preventScroll: true });
-  }, [entry]);
+    if (home) window.scrollTo({ top: 0 });
+    heading.current?.focus({ preventScroll: true });
+  }, [page, entry, home]);
 
-  // The TL;DR state lives on <html> so the prerendered page can set it before
-  // the first paint (see index.html).
-  useIsoLayoutEffect(() => {
-    document.documentElement.classList.toggle("tldr", tldr);
-  }, [tldr]);
-
-  // Left and right walk the history from anywhere on the page. Up and down are
-  // left alone so the page still scrolls; inside the graph all four work.
+  // Left and right walk the history from anywhere on the page, except while
+  // typing in the search.
   useEffect(() => {
     function onKey(e) {
       if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -59,30 +65,38 @@ export default function App() {
 
   return (
     <div className="page">
-      <a className="skip" href="#notes">
-        Skip to the release notes
+      <a className="skip" href="#pane">
+        {home ? "Skip to the overview" : "Skip to the release notes"}
       </a>
-      <div className="wrap">
-        <header className="rail">
-          <div className="who">
-            <img src={asset(person.photo)} alt="" width="200" height="200" />
-            <p>
-              <Link to="/">{person.name}</Link>
-              <span>{person.tagline}</span>
+      <main id="notes" className="stage wide">
+        <div className="dotgrid" aria-hidden="true" />
+        <div className="glow" aria-hidden="true" />
+        <div className="stage-in">
+          <Hero shown={shownForHero} home={home} headingRef={heading} />
+          <Palette query={query} setQuery={setQuery} found={found} current={entry} shown={shown} home={home} split>
+            {home && !searching ? (
+              <Readme />
+            ) : shown ? (
+              <Release
+                entry={shown}
+                headingRef={heading}
+                heading={home ? "h2" : "h1"}
+                terms={hitFor(shown) ? found.terms : []}
+                matches={hitFor(shown)?.count ?? 0}
+              />
+            ) : searching ? (
+              <p className="pal-empty">No release matches “{query}”.</p>
+            ) : (
+              <NotFound headingRef={heading} />
+            )}
+          </Palette>
+          {home && (
+            <p className="pal-keys mono rise" style={{ "--i": 4 }} id="palette-keys">
+              ↑ ↓ to move · ↵ to open · esc to clear
             </p>
-          </div>
-          <Picker current={entry} />
-          <Contact id="contact-rail" className="in-rail" />
-        </header>
-        <main id="notes" className="notes">
-          {entry ? (
-            <Release entry={entry} tldr={tldr} direction={direction} headingRef={heading} />
-          ) : (
-            <NotFound />
           )}
-          <Contact id="contact-end" className="after-notes" />
-        </main>
-      </div>
+        </div>
+      </main>
       <p className="sr-only" aria-live="polite">
         {announce}
       </p>
