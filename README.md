@@ -1,46 +1,35 @@
-# My Portfolio
+# ricardoarisequeira.com
 
-Welcome to my personal portfolio repository! This project showcases my work and skills as a software engineer, designed and developed using React and Tailwind CSS.
+My CV as release notes. Each chapter of my career is a version of Ricardo, the side projects are branches, and the release history is the navigation.
 
-## Overview
+## Run it
 
-This portfolio is a reflection of my journey and expertise in software development. It highlights my professional experiences, educational background, and projects that I have worked on. The application is built with React for a dynamic user interface and styled with Tailwind CSS for a modern and responsive design.
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # client build, server build, then prerender every page into dist/
+npm run preview  # serves dist/ at http://localhost:4173
+```
 
-## Features
+## Adding a version or a branch
 
-- **Responsive Design**: Ensures optimal viewing experience across a wide range of devices.
-- **Interactive UI**: Built with React to provide a seamless and engaging user experience.
-- **Modern Styling**: Utilizes Tailwind CSS for efficient and customizable styling.
+Everything comes from `src/content.json`.
 
-## Getting Started
+- **A new release:** add an entry at the top of `main`, with a short `line` for the list and a `story` for the header. Every release lives at its own number (`/6.0`, `/7.0`); the previous latest gets the "older release" notice.
+- **Layout:** every page has the same header (`Hero.jsx`) and search box (`Palette.jsx`). There is no top bar: the photo links home. Every page splits the box into the list (Overview, Timeline, Branches, Elsewhere) and the content: on `/` a README-style overview (`Readme.jsx`, from `overview` in content.json), on a release page the release. On phones the list becomes a sideways row of versions. The header's grey line is the version's `story` from content.json.
+- **Search:** matches names and every word of the notes (`src/search.js`), so "kubernetes" finds the version that used it. While searching, the list filters, the release on the right shows the best match with the words highlighted, and the search stays as you open results. ⌘K, Ctrl+K or `/` jump to it.
+- **A new branch:** add an entry to `branches` with `forkedFrom` set to the version it started from. It shows under Branches in the search box.
+- **Changelog lines** are plain strings. `[label](https://…)` makes a link; `[label](/nook)` links inside the site.
+- **`years`** is the short date range the history shows under each version, e.g. `2020 – 2023`.
+- **Changelog types:** `breaking`, `added`, `changed` and `known` each get a coloured tag in front of every line, listed in that order.
+- **Look:** Geist and Geist Mono (self-hosted in `public/fonts`), one accent colour (terracotta). Green marks the latest release, amber the side branch and older releases. All are tokens at the top of `src/styles.css`.
 
-To run this project locally, follow these steps:
+## How it fits together
 
-1. **Clone the repository**:
-
-   ```bash
-   git clone https://github.com/yourusername/my-portfolio.git
-   ```
-
-2. **Navigate to the project directory**:
-
-   ```bash
-   cd my-portfolio
-   ```
-
-3. **Install dependencies**:
-
-   ```bash
-   npm install
-   ```
-
-4. **Start the development server**:
-
-   ```bash
-   npm run dev
-   ```
-
-5. **Open your browser** and visit `http://localhost:3000` to view the portfolio.
+- `src/history.js` turns the data into history rows, routes and page titles.
+- `src/router.js` is a small History API router. Every version pushes a history entry, so back and forward walk them.
+- `scripts/prerender.js` writes `dist/<version>/index.html` for every page, plus `404.html`, `_redirects` (Netlify) and `sitemap.xml`.
+- `public/og.png` shows 6.0. Regenerate it when 7.0 ships.
 
 ## Hosting and releases
 
@@ -60,23 +49,3 @@ itself; there is no deploy workflow here.
 - **Which version is live:** `/version.json` on each site returns the commit it was built from,
   for example `{"commit": "…", "branch": "staging", "context": "branch-deploy"}`. Agent Office reads
   the staging one to show when a merged pull request is live.
-
-## Technologies Used
-
-- **React**: JavaScript library for building user interfaces.
-- **Tailwind CSS**: Utility-first CSS framework for styling.
-- **Vite**: Next-generation frontend tooling for fast development.
-
-## Contributing
-
-Contributions are welcome! If you have suggestions or improvements, feel free to open an issue or submit a pull request.
-
-## License
-
-This project is open-source and available under the [MIT License](LICENSE).
-
-## Contact
-
-For any inquiries or feedback, please reach out to me at [ricarisequeira@gmail.com](mailto:ricarisequeira@gmail.com).
-
-Thank you for visiting my portfolio!

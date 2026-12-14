@@ -1,100 +1,105 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Hero from "./components/Hero";
-import About from "./components/About";
-import Projects from "./components/Projects";
-import Skills from "./components/Skills";
-import Contact from "./components/Contact";
-import Career from "./components/Career";
+import Palette from "./components/Palette";
+import Readme from "./components/Readme";
+import Release, { NotFound } from "./components/Release";
+import { entries, entryForPath, isHome, pageTitle } from "./history";
+import { lastNavigation, navigate, useUrl } from "./router";
+import { search } from "./search";
 
-const App = () => {
-  const [showButton, setShowButton] = useState(false);
-  const scrollContainerRef = useRef(null);
+function isTyping(el) {
+  return el?.closest?.("input, textarea, select, [contenteditable=true]");
+}
+
+export default function App() {
+  const { pathname } = useUrl();
+  const home = isHome(pathname);
+  const entry = entryForPath(pathname);
+  const page = home ? "home" : (entry?.slug ?? "404");
+  const heading = useRef(null);
+  const [announce, setAnnounce] = useState("");
+  const previous = useRef(page);
+
+  // The search lives here so it survives moving between pages: search on the
+  // front page, open a result, and the words stay highlighted.
+  const [query, setQuery] = useState("");
+  const found = useMemo(() => search(query), [query]);
+  const entryHits = found.hits.filter((h) => h.entry);
+  const hitFor = (e) => entryHits.find((h) => h.entry.slug === e?.slug);
+
+  // While searching, the release on the right is the one on this page if it
+  // matches, otherwise the best match. The header's grey line follows it.
+  const searching = found.terms.length > 0;
+  const shown = searching && !hitFor(entry) ? (entryHits[0]?.entry ?? null) : entry;
+  const shownForHero = home && !searching ? null : shown;
 
   useEffect(() => {
-    const scrollContainer = scrollContainerRef.current;
+    if (previous.current === page) return;
+    previous.current = page;
+    document.title = pageTitle(entry, home);
+    if (home) setAnnounce("Home");
+    else if (entry) setAnnounce(`${entry.name}, ${entry.kind === "branch" ? "side branch" : `version ${entry.version}`}`);
+    else return;
+    // Opening a release from the list leaves focus in the list; bring the
+    // release into view if it starts above the window.
+    const pane = document.getElementById("pane");
+    if (pane && pane.getBoundingClientRect().top < 0) pane.scrollIntoView({ block: "start" });
+    if (!lastNavigation().focus) return;
+    if (home) window.scrollTo({ top: 0 });
+    heading.current?.focus({ preventScroll: true });
+  }, [page, entry, home]);
 
-    if (!scrollContainer) return;
-
-    const handleScroll = () => {
-      setShowButton(scrollContainer.scrollTop > 100);
-    };
-
-    scrollContainer.addEventListener("scroll", handleScroll);
-
-    return () => {
-      scrollContainer.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  const scrollToTop = () => {
-    const scrollContainer = scrollContainerRef.current;
-    if (scrollContainer) {
-      scrollContainer.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+  // Left and right walk the history from anywhere on the page, except while
+  // typing in the search.
+  useEffect(() => {
+    function onKey(e) {
+      if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      if (isTyping(e.target) || !entry) return;
+      const next = entries[entry.row + (e.key === "ArrowLeft" ? 1 : -1)];
+      if (next) navigate(next.path, { focus: false });
     }
-  };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [entry]);
 
   return (
-    <div
-      ref={scrollContainerRef}
-      className="absolute inset-0 h-full w-full items-center
-  [&::-webkit-scrollbar]:w-1
-  [&::-webkit-scrollbar-track]:bg-blue-800
-  [&::-webkit-scrollbar-thumb]:bg-blue-800/50
-  dark:[&::-webkit-scrollbar-track]:bg-transparent
-  dark:[&::-webkit-scrollbar-thumb]:bg-blue-500"
-      style={{ height: "100vh", overflowY: "auto" }}
-    >
-      <Hero />
-      <div className="my-20" />
-      <Career />
-      <div className="my-20" />
-      <Projects />
-      <div className="my-20" />
-      <Skills />
-      <div className="my-20" />
-      <About />
-      <div className="my-20" />
-      <Contact />
-
-      {showButton && (
-        <button
-          onClick={scrollToTop}
-          className="
-            fixed
-            bottom-4 right-4
-            sm:bottom-6 sm:right-6
-            md:bottom-8 md:right-8 
-            lg:bottom-10 lg:right-10
-            p-2 sm:p-3 md:p-4
-            bg-indigo-700/50
-            text-white
-            font-semibold
-            rounded-full
-            shadow-md
-            hover:from-indigo-400 hover:to-blue-600
-            transition-all duration-300
-          "
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth="2"
-            stroke="currentColor"
-            className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M5 15l7-7 7 7"
-            />
-          </svg>
-        </button>
-      )}
+    <div className="page">
+      <a className="skip" href="#pane">
+        {home ? "Skip to the overview" : "Skip to the release notes"}
+      </a>
+      <main id="notes" className="stage wide">
+        <div className="dotgrid" aria-hidden="true" />
+        <div className="glow" aria-hidden="true" />
+        <div className="stage-in">
+          <Hero shown={shownForHero} home={home} headingRef={heading} />
+          <Palette query={query} setQuery={setQuery} found={found} current={entry} shown={shown} home={home} split>
+            {home && !searching ? (
+              <Readme />
+            ) : shown ? (
+              <Release
+                entry={shown}
+                headingRef={heading}
+                heading={home ? "h2" : "h1"}
+                terms={hitFor(shown) ? found.terms : []}
+                matches={hitFor(shown)?.count ?? 0}
+              />
+            ) : searching ? (
+              <p className="pal-empty">No release matches “{query}”.</p>
+            ) : (
+              <NotFound headingRef={heading} />
+            )}
+          </Palette>
+          {home && (
+            <p className="pal-keys mono rise" style={{ "--i": 4 }} id="palette-keys">
+              ↑ ↓ to move · ↵ to open · esc to clear
+            </p>
+          )}
+        </div>
+      </main>
+      <p className="sr-only" aria-live="polite">
+        {announce}
+      </p>
     </div>
   );
-};
-
-export default App;
+}

@@ -1,0 +1,55 @@
+import { useSyncExternalStore } from "react";
+
+// A router for a flat set of pages. Versions push history entries so the back
+// button walks them.
+
+const listeners = new Set();
+let serverUrl = "/";
+let lastNav = { focus: false };
+
+const emit = () => listeners.forEach((fn) => fn());
+
+function subscribe(fn) {
+  listeners.add(fn);
+  const onPop = () => {
+    lastNav = { focus: true };
+    fn();
+  };
+  window.addEventListener("popstate", onPop);
+  return () => {
+    listeners.delete(fn);
+    window.removeEventListener("popstate", onPop);
+  };
+}
+
+const read = () => window.location.pathname + window.location.search;
+
+export function setServerUrl(url) {
+  serverUrl = url;
+}
+
+export function useUrl() {
+  const url = useSyncExternalStore(subscribe, read, () => serverUrl);
+  return { pathname: url.split("?")[0] };
+}
+
+export const lastNavigation = () => lastNav;
+
+// `focus` moves keyboard focus to the new page heading. The graph turns it off
+// so arrow keys can keep walking the history from where they are.
+export function navigate(path, { focus = true } = {}) {
+  if (path === read()) return;
+  lastNav = { focus };
+  window.history.pushState(null, "", path);
+  emit();
+}
+
+
+// Plain left clicks on internal links go through the router; anything with a
+// modifier key (new tab, new window) is left to the browser.
+export function onLinkClick(event, path, options) {
+  if (event.defaultPrevented || event.button !== 0) return;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  navigate(path, options);
+}
